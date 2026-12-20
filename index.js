@@ -1,23 +1,29 @@
-const http = require('http');
-const port = 3000;
+const express = require('express');
+const app = express();
 
-const server = http.createServer((req, res) => {
-  res.writeHead(200, {'Content-Type': 'text/html'});
-  const url = req.url;
+// Hardcoded in-memory products array (in a real app, data would typically come from a database)
+const products = [
+  { id: 1, name: 'Product 1', brand: 'Brand A' },
+  { id: 2, name: 'Product 2', brand: 'Brand B' },
+  { id: 3, name: 'Product 3', brand: 'Brand A' }
+];
 
-  if (url === '/about') {
-    res.write('<h1>about us page</h1>');
-    res.end();
-  } else if (url === '/contact') {
-    res.write('<h1>contact us page</h1>');
-    res.end();
-  } else {
-    res.write('<h1>Hello World!</h1>');
-    res.write('<h2>My name Violetta</h2>');
-    res.end();
-  }
+// handle get request
+app.get('/', (request, response) => {
+  // send back a response in plain text
+  response.send('response for GET request');
 });
 
-server.listen(port, () => {
-  console.log(`server start at http://localhost:${port}/`);
+// Route with a route parameter to get products by brand
+app.get('/products/:brand', (req, res) => {
+  const { brand } = req.params; // Access the brand parameter from the URL
+
+  // Filter products based on the brand parameter
+  const filteredProducts = products.filter(product => product.brand === brand);
+
+  res.json(filteredProducts); // Send the filtered products as a JSON response
 });
+
+// start the server
+app.listen(3000,
+  () => console.log('Server listening on port 3000.'));
